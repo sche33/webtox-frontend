@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebTox</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #chatArea { display: none; }
+    #messages { border: 1px solid #ccc; height: 300px; overflow-y: auto; margin-bottom: 10px; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h2>WebTox</h2>
+  <input id="username" placeholder="Takma adın">
+  <button onclick="joinChat()">Sohbete Katıl</button>
+
+  <div id="chatArea">
+    <div id="messages"></div>
+    <input id="messageInput" placeholder="Mesaj yaz..." />
+    <button onclick="sendMessage()">Gönder</button>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    let socket;
+    let username = "";
+
+    function joinChat() {
+      username = document.getElementById("username").value.trim();
+      if (!username) return alert("İsim gir");
+
+      socket = io("https://SENIN_REPLIT_URLIN.repl.co"); // ⚠️ Replit URL'ini buraya koy
+      socket.emit("join", username);
+
+      document.getElementById("chatArea").style.display = "block";
+
+      socket.on("message", data => {
+        const el = document.createElement("div");
+        el.textContent = `${data.user}: ${data.text}`;
+        document.getElementById("messages").appendChild(el);
+      });
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit("message", { user: username, text });
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
